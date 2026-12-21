@@ -1,0 +1,65 @@
+{
+  "v4 baseline": {
+    "median_return_pct": 1.03,
+    "worst_return_pct": -5.06,
+    "median_max_dd_pct": 5.99,
+    "profitable": "6 of 10",
+    "median_round_trips": 33.0,
+    "median_fees": 10.02,
+    "median_hold_all_pct": -26.03
+  },
+  "drawdown scaling": {
+    "median_return_pct": 1.75,
+    "worst_return_pct": -5.65,
+    "median_max_dd_pct": 5.21,
+    "profitable": "6 of 10",
+    "median_round_trips": 33.5,
+    "median_fees": 8.44,
+    "median_hold_all_pct": -26.03
+  },
+  "vol target 60%": {
+    "median_return_pct": -0.07,
+    "worst_return_pct": -4.09,
+    "median_max_dd_pct": 5.16,
+    "profitable": "5 of 10",
+    "median_round_trips": 33.5,
+    "median_fees": 8.38,
+    "median_hold_all_pct": -26.03
+  },
+  "vol target 90%": {
+    "median_return_pct": 1.12,
+    "worst_return_pct": -4.92,
+    "median_max_dd_pct": 5.98,
+    "profitable": "6 of 10",
+    "median_round_trips": 33.5,
+    "median_fees": 9.78,
+    "median_hold_all_pct": -26.03
+  },
+  "drawdown + vol 90%": {
+    "median_return_pct": 1.67,
+    "worst_return_pct": -5.56,
+    "median_max_dd_pct": 5.2,
+    "profitable": "6 of 10",
+    "median_round_trips": 33.5,
+    "median_fees": 8.34,
+    "median_hold_all_pct": -26.03
+  },
+  "risk 0.75% per trade": {
+    "median_return_pct": 1.85,
+    "worst_return_pct": -4.22,
+    "median_max_dd_pct": 5.03,
+    "profitable": "6 of 10",
+    "median_round_trips": 33.5,
+    "median_fees": 8.6,
+    "median_hold_all_pct": -26.03
+  },
+  "risk 1.5% per trade": {
+    "median_return_pct": 0.91,
+    "worst_return_pct": -5.09,
+    "median_max_dd_pct": 6.15,
+    "profitable": "6 of 10",
+    "median_round_trips": 33.0,
+    "median_fees": 10.09,
+    "median_hold_all_pct": -26.03
+  }
+}

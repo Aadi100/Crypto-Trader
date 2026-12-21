@@ -1,0 +1,20 @@
+{
+  "v4 baseline": {
+    "median_return_pct": -2.08,
+    "worst_return_pct": -8.51,
+    "median_max_dd_pct": 6.39,
+    "profitable": "4 of 10",
+    "median_round_trips": 26.0,
+    "median_fees": 7.94,
+    "median_hold_all_pct": -40.66
+  },
+  "drawdown scaling": {
+    "median_return_pct": -1.85,
+    "worst_return_pct": -7.24,
+    "median_max_dd_pct": 5.54,
+    "profitable": "3 of 10",
+    "median_round_trips": 26.5,
+    "median_fees": 6.77,
+    "median_hold_all_pct": -40.66
+  }
+}

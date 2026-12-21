@@ -1,0 +1,9 @@
+{
+  "exchange": "binance",
+  "symbol": "BTC/USDT",
+  "timeframe": "1h",
+  "starting_cash": 1000,
+  "fee_rate": 0.001,
+  "news": {"provider": "mock"},
+  "live": {"enabled": false}
+}

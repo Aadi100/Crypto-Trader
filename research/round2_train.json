@@ -1,0 +1,114 @@
+{
+  "v1 baseline": {
+    "train": {
+      "median_return_pct": -9.43,
+      "mean_return_pct": -9.68,
+      "worst_return_pct": -15.21,
+      "median_max_dd_pct": 12.05,
+      "worst_max_dd_pct": 15.4,
+      "median_sharpe": -1.69,
+      "profitable_share": 0.0,
+      "median_round_trips": 87.0,
+      "median_fees": 41.53,
+      "median_buy_hold_pct": -11.7
+    }
+  },
+  "cooldown 12": {
+    "train": {
+      "median_return_pct": -9.39,
+      "mean_return_pct": -8.9,
+      "worst_return_pct": -14.09,
+      "median_max_dd_pct": 11.31,
+      "worst_max_dd_pct": 15.32,
+      "median_sharpe": -1.8,
+      "profitable_share": 0.0,
+      "median_round_trips": 74.5,
+      "median_fees": 35.68,
+      "median_buy_hold_pct": -11.7
+    }
+  },
+  "trend fresh cross (6 bars)": {
+    "train": {
+      "median_return_pct": -3.7,
+      "mean_return_pct": -3.13,
+      "worst_return_pct": -7.06,
+      "median_max_dd_pct": 5.37,
+      "worst_max_dd_pct": 8.53,
+      "median_sharpe": -1.22,
+      "profitable_share": 0.2,
+      "median_round_trips": 35.5,
+      "median_fees": 17.66,
+      "median_buy_hold_pct": -11.7
+    }
+  },
+  "trend 50/200": {
+    "train": {
+      "median_return_pct": -6.36,
+      "mean_return_pct": -7.35,
+      "worst_return_pct": -14.24,
+      "median_max_dd_pct": 9.68,
+      "worst_max_dd_pct": 15.14,
+      "median_sharpe": -1.42,
+      "profitable_share": 0.0,
+      "median_round_trips": 63.5,
+      "median_fees": 30.4,
+      "median_buy_hold_pct": -11.7
+    }
+  },
+  "momentum only (72h, 3%)": {
+    "train": {
+      "median_return_pct": -6.32,
+      "mean_return_pct": -7.04,
+      "worst_return_pct": -13.25,
+      "median_max_dd_pct": 8.89,
+      "worst_max_dd_pct": 13.92,
+      "median_sharpe": -1.25,
+      "profitable_share": 0.1,
+      "median_round_trips": 54.5,
+      "median_fees": 26.62,
+      "median_buy_hold_pct": -11.7
+    }
+  },
+  "momentum 168h 5%": {
+    "train": {
+      "median_return_pct": -3.04,
+      "mean_return_pct": -4.57,
+      "worst_return_pct": -11.24,
+      "median_max_dd_pct": 8.12,
+      "worst_max_dd_pct": 11.84,
+      "median_sharpe": -0.71,
+      "profitable_share": 0.1,
+      "median_round_trips": 42.0,
+      "median_fees": 21.02,
+      "median_buy_hold_pct": -11.7
+    }
+  },
+  "trend+momentum, cooldown 12": {
+    "train": {
+      "median_return_pct": -9.82,
+      "mean_return_pct": -8.82,
+      "worst_return_pct": -14.09,
+      "median_max_dd_pct": 11.58,
+      "worst_max_dd_pct": 15.32,
+      "median_sharpe": -1.94,
+      "profitable_share": 0.0,
+      "median_round_trips": 77.0,
+      "median_fees": 37.14,
+      "median_buy_hold_pct": -11.7
+    }
+  },
+  "momentum 168h 5% + cooldown 24": {
+    "train": {
+      "median_return_pct": -3.74,
+      "mean_return_pct": -3.96,
+      "worst_return_pct": -12.26,
+      "median_max_dd_pct": 7.09,
+      "worst_max_dd_pct": 12.32,
+      "median_sharpe": -1.04,
+      "profitable_share": 0.1,
+      "median_round_trips": 36.5,
+      "median_fees": 17.99,
+      "median_buy_hold_pct": -11.7
+    }
+  }
+}

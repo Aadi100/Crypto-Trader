@@ -1,0 +1,74 @@
+"""SQLite journal: every trade, every blocked order, equity, and dashboard controls."""
+import json
+import os
+import sqlite3
+import threading
+from datetime import datetime, timezone
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS trades (id INTEGER PRIMARY KEY, ts TEXT, mode TEXT, symbol TEXT,
+  side TEXT, qty REAL, price REAL, fee REAL, pnl REAL, strategy TEXT, reason TEXT);
+CREATE TABLE IF NOT EXISTS blocked (id INTEGER PRIMARY KEY, ts TEXT, symbol TEXT, reason TEXT);
+CREATE TABLE IF NOT EXISTS equity (ts TEXT PRIMARY KEY, equity REAL);
+CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT);
+"""
+
+
+def now_iso():
+    return datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+
+
+class Journal:
+    def __init__(self, path=":memory:"):
+        if path != ":memory:":
+            os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+        self.conn = sqlite3.connect(path, check_same_thread=False)
+        self.lock = threading.Lock()
+        with self.lock:
+            self.conn.executescript(SCHEMA)
+            self.conn.commit()
+
+    def _exec(self, sql, args=()):
+        with self.lock:
+            cur = self.conn.execute(sql, args)
+            self.conn.commit()
+            return cur
+
+    def _rows(self, sql, args=()):
+        with self.lock:
+            cur = self.conn.execute(sql, args)
+            cols = [c[0] for c in cur.description]
+            return [dict(zip(cols, r)) for r in cur.fetchall()]
+
+    def trade(self, ts, mode, fill, strategy, reason):
+        self._exec("INSERT INTO trades(ts,mode,symbol,side,qty,price,fee,pnl,strategy,reason)"
+                   " VALUES(?,?,?,?,?,?,?,?,?,?)",
+                   (str(ts), mode, fill.symbol, fill.side, fill.qty, fill.price, fill.fee,
+                    fill.pnl, strategy, reason))
+
+    def block(self, ts, symbol, reason):
+        self._exec("INSERT INTO blocked(ts,symbol,reason) VALUES(?,?,?)", (str(ts), symbol, reason))
+
+    def equity(self, ts, value):
+        self._exec("INSERT OR REPLACE INTO equity(ts,equity) VALUES(?,?)", (str(ts), value))
+
+    def set(self, k, v):
+        self._exec("INSERT OR REPLACE INTO kv(k,v) VALUES(?,?)", (k, json.dumps(v)))
+
+    def get(self, k, default=None):
+        r = self._rows("SELECT v FROM kv WHERE k=?", (k,))
+        return json.loads(r[0]["v"]) if r else default
+
+    def trades(self, limit=200):
+        return self._rows("SELECT * FROM trades ORDER BY id DESC LIMIT ?", (limit,))
+
+    def blocked(self, limit=100):
+        return self._rows("SELECT * FROM blocked ORDER BY id DESC LIMIT ?", (limit,))
+
+    def equity_curve(self, limit=2000):
+        rows = self._rows("SELECT ts, equity FROM equity ORDER BY ts DESC LIMIT ?", (limit,))
+        return rows[::-1]
+
+    def clear(self):
+        for t in ("trades", "blocked", "equity", "kv"):
+            self._exec(f"DELETE FROM {t}")

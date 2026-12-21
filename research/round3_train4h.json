@@ -1,0 +1,38 @@
+{
+  "4h candles": {
+    "median_return_pct": 1.24,
+    "worst_return_pct": -12.84,
+    "median_max_dd_pct": 7.38,
+    "profitable": "6 of 10",
+    "median_round_trips": 51.5,
+    "median_fees": 15.76,
+    "median_hold_all_pct": -26.03
+  },
+  "4h + trend only": {
+    "median_return_pct": -2.44,
+    "worst_return_pct": -5.34,
+    "median_max_dd_pct": 6.88,
+    "profitable": "3 of 10",
+    "median_round_trips": 28.5,
+    "median_fees": 8.54,
+    "median_hold_all_pct": -26.03
+  },
+  "4h + filter EMA 500": {
+    "median_return_pct": 1.03,
+    "worst_return_pct": -5.06,
+    "median_max_dd_pct": 5.99,
+    "profitable": "6 of 10",
+    "median_round_trips": 33.0,
+    "median_fees": 10.02,
+    "median_hold_all_pct": -26.03
+  },
+  "4h + max 3 coins": {
+    "median_return_pct": 1.26,
+    "worst_return_pct": -11.28,
+    "median_max_dd_pct": 6.64,
+    "profitable": "6 of 10",
+    "median_round_trips": 49.0,
+    "median_fees": 15.13,
+    "median_hold_all_pct": -26.03
+  }
+}

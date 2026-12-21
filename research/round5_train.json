@@ -1,0 +1,14 @@
+{
+  "fixed v5 settings": {
+    "median_return_pct": 0.665,
+    "worst_return_pct": -0.8,
+    "median_max_dd_pct": 1.5299999999999998,
+    "profitable": "8 of 10"
+  },
+  "re-tuned every 3 months": {
+    "median_return_pct": -1.13,
+    "worst_return_pct": -2.62,
+    "median_max_dd_pct": 2.7800000000000002,
+    "profitable": "3 of 10"
+  }
+}

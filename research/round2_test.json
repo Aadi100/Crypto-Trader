@@ -1,0 +1,26 @@
+{
+  "v1 baseline": {
+    "median_return_pct": -6.32,
+    "mean_return_pct": -7.07,
+    "worst_return_pct": -14.31,
+    "median_max_dd_pct": 10.28,
+    "worst_max_dd_pct": 15.14,
+    "median_sharpe": -1.27,
+    "profitable_share": 0.0,
+    "median_round_trips": 82.0,
+    "median_fees": 39.05,
+    "median_buy_hold_pct": -23.27
+  },
+  "round2 pick": {
+    "median_return_pct": -1.97,
+    "mean_return_pct": -1.83,
+    "worst_return_pct": -5.77,
+    "median_max_dd_pct": 3.92,
+    "worst_max_dd_pct": 5.88,
+    "median_sharpe": -0.88,
+    "profitable_share": 0.2,
+    "median_round_trips": 24.0,
+    "median_fees": 11.8,
+    "median_buy_hold_pct": -23.27
+  }
+}
