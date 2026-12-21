@@ -169,4 +169,8 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except KeyboardInterrupt:          # Ctrl+C: stop quietly, no error text
+        print("\n[agent] stopped (Ctrl+C). Paper positions are saved in the journal.")
+        sys.exit(0)
