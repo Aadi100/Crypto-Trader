@@ -26,7 +26,7 @@ import urllib.robotparser
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 
-from .news import BEARISH_WORDS, BULLISH_WORDS, HIGH_RISK_WORDS
+from .news import BEARISH_WORDS, BULLISH_WORDS, risk_flags
 
 UA = "Mozilla/5.0 (compatible; crypto-agent/7; personal research bot)"
 
@@ -61,7 +61,8 @@ DEFAULT_SOURCES = [
 
 def score_headline(title):
     t = (title or "").lower()
-    high = [w for w in HIGH_RISK_WORDS if w in t]
+    severe, other = risk_flags(title)
+    high = severe + other
     bull = sum(t.count(w) for w in BULLISH_WORDS)
     bear = sum(t.count(w) for w in BEARISH_WORDS)
     mood = "bullish" if bull > bear else "bearish" if bear > bull else "neutral"

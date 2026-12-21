@@ -122,6 +122,17 @@ class TestNews(unittest.TestCase):
         self.assertEqual(a.analyze(["ETF approved, record inflows, rally"]).mood, "bullish")
         self.assertEqual(a.analyze([]).mood, "neutral")
 
+    def test_one_small_hack_story_does_not_pause_the_market(self):
+        a = MockAnalyst()
+        calm = ["Bitcoin steady near support"] * 40
+        # real screen 2026-12-21: routine "hack", "ban", "fraud" words paused all buys for hours
+        self.assertEqual(a.analyze(["Small DeFi protocol hacked for $2m"] + calm).risk, "medium")
+        self.assertEqual(a.analyze(["Bank earnings", "Urban mining", "Hackathon winners"]).risk, "low")
+        self.assertEqual(a.analyze(["Binance faces new lawsuit"]).risk, "medium")
+        self.assertEqual(a.analyze(["Coinbase hacked"]).risk, "high")
+        self.assertEqual(a.analyze(["Tether depegs to 0.95"]).risk, "high")
+        self.assertEqual(a.analyze(["a hacked", "b exploit", "c fraud"] + calm[:10]).risk, "high")
+
     def test_claude_analyst_falls_back_to_neutral(self):
         class Broken:
             class beta:

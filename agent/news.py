@@ -5,6 +5,7 @@ Interface: an analyst turns headlines (+ optional Fear & Greed score) into a New
 - ClaudeAnalyst: asks Claude for a strict-JSON risk reading; any failure -> neutral.
 """
 import json
+import re
 import time
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -34,6 +35,56 @@ BEARISH_WORDS = ["sell-off", "selloff", "plunge", "slump", "outflow", "bearish",
 BULLISH_WORDS = ["etf approv", "inflow", "rally", "record high", "all-time high", "adoption",
                  "bullish", "rate cut", "approved", "partnership"]
 
+# Whole words only: "ban" must not match "bank" or "urban", "hack" not "hackathon".
+RISK_PATTERNS = {
+    "hack": r"\bhack(s|ed|er|ers)?\b", "exploit": r"\bexploit(s|ed)?\b",
+    "ban": r"\bban(s|ned)?\b", "fraud": r"\bfraud(s|ulent)?\b", "lawsuit": r"\blawsuits?\b",
+    "sec sues": r"\bsec sues\b", "crash": r"\bcrash(es|ed)?\b", "collapse": r"\bcollaps(e|es|ed)\b",
+    "delisting": r"\bdelist(s|ed|ing)?\b",
+}
+# These alone are serious enough to pause the whole market.
+SEVERE_PATTERNS = {
+    "withdrawals halted": r"\bwithdrawals? (are |were )?(halted|paused|frozen|suspended|freeze)\b",
+    "insolvency": r"\b(insolven\w*|bankrupt\w*)\b", "depeg": r"\bde-?peg(s|ged)?\b",
+    "liquidation cascade": r"\bliquidation cascade\b",
+}
+# A risk headline about one of these concerns the whole market, not one small coin.
+SYSTEMIC = r"\b(bitcoin|btc|ethereum|eth|tether|usdt|usdc|stablecoins?|binance|coinbase|crypto market|all crypto)\b"
+
+SYSTEMIC_EVENTS = {"hack", "exploit", "ban", "crash", "collapse"}   # lawsuits and fraud cases are routine
+
+
+def risk_flags(text):
+    """(severe flags, ordinary flags) found in one headline, whole words only."""
+    t = (text or "").lower()
+    severe = [k for k, p in SEVERE_PATTERNS.items() if re.search(p, t)]
+    other = [k for k, p in RISK_PATTERNS.items() if re.search(p, t)]
+    return severe, other
+
+
+def market_risk(headlines):
+    """Market-wide risk from many headlines. One ordinary 'hack' or 'ban' story about some small
+    coin is normal news, not a reason to stop everything (the per-coin news check handles that).
+    High: a severe event (withdrawals halted, insolvency, depeg, liquidation cascade), a risk
+    hack, ban, crash or collapse story about BTC/ETH/stablecoins/the largest exchanges, or risk
+    stories in at least 3 headlines and 10% of all headlines read."""
+    severe, systemic, ordinary, n_ord = [], [], [], 0
+    for h in headlines:
+        sv, ot = risk_flags(h)
+        if sv:
+            severe += sv
+        elif set(ot) & SYSTEMIC_EVENTS and re.search(SYSTEMIC, (h or "").lower()):
+            systemic += ot
+        elif ot:
+            ordinary += ot
+            n_ord += 1
+    flags = list(dict.fromkeys(severe + systemic + ordinary))
+    if severe or systemic or n_ord >= max(3, 0.1 * len(headlines)):
+        return "high", flags
+    if ordinary:
+        return "medium", flags
+    return "low", flags
+
 
 class MockAnalyst:
     """Keyword rules. Deterministic, free, good enough to test the plumbing."""
@@ -41,7 +92,7 @@ class MockAnalyst:
 
     def analyze(self, headlines: List[str], fear_greed: Optional[int] = None) -> NewsView:
         text = " ".join(h.lower() for h in headlines)
-        high = [w for w in HIGH_RISK_WORDS if w in text]
+        risk, high = market_risk(headlines)
         bear = sum(text.count(w) for w in BEARISH_WORDS)
         bull = sum(text.count(w) for w in BULLISH_WORDS)
         if fear_greed is not None:
@@ -50,9 +101,10 @@ class MockAnalyst:
             elif fear_greed >= 80:
                 bull += 1  # extreme greed is not a buy signal, only a mild tilt
         mood = "bullish" if bull > bear + 1 else "bearish" if bear > bull + 1 else "neutral"
-        risk = "high" if high else ("medium" if bear >= 3 else "low")
+        if risk == "low" and bear >= 3:
+            risk = "medium"
         conf = min(1.0, 0.3 + 0.15 * (abs(bull - bear) + 2 * len(high)))
-        summary = (f"high-risk words: {', '.join(high[:3])}" if high
+        summary = (f"{risk}-risk words: {', '.join(high[:3])}" if high
                    else f"{bull} bullish vs {bear} bearish cues")
         if fear_greed is not None:
             summary += f"; fear&greed {fear_greed}"

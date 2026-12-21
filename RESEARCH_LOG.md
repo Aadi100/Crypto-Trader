@@ -290,3 +290,12 @@ dynamic web app.
 4. Add Telegram alerts and a password-protected dashboard for a VPS.
 
 Reproduce: `python research/round2.py`, `python research/round2b.py`.
+
+## v7.0.1: news pause was far too easy to trigger
+Aadi's first live paper day (2026-12-21) showed "news risk high, buys paused: hack, ban, fraud".
+The free keyword reader matched any of those words anywhere in about 30 headlines, and as parts of
+other words ("ban" in "bank"), so ordinary crypto news paused all buying. Now: whole words only;
+the whole market pauses only for a severe event (withdrawals halted, insolvency, depeg,
+liquidation cascade), a hack/ban/crash story about BTC, ETH, stablecoins or the biggest exchanges,
+or risk stories in at least 3 headlines and 10% of all headlines. Other risk stories give
+"medium" (no pause), and the per-coin news check still skips the coin named in them.
