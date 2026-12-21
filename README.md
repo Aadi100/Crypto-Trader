@@ -22,7 +22,7 @@ The agent needs a computer or server to run. You can watch the dashboard from yo
 ## 2. Test it
 
 ```
-python -m unittest -v tests.test_agent tests.test_portfolio   # 36 tests
+python -m unittest -v tests.test_agent tests.test_portfolio   # 38 tests
 python run.py backtest --synthetic            # offline demo data
 python run.py backtest --days 730             # real BTC/USDT candles from the exchange (public data, no key)
 python research/real_data_report.py           # real-data walk-forward test; paste its output into the chat
@@ -112,17 +112,17 @@ Multi-coin mode is paper only in this version. Exchanges ccxt doesn't cover can 
 signing and are not wired in.
 
 ### Daily coin scan
-Set `"scan": {"enabled": true}` in config.json. Once a day the agent ranks every coin by its
-trend and by how its trend rule has done on that coin over the last 90 days, and buys only the
-best 5 where both are positive. The dashboard shows today's watchlist. It picks coins with a good
-recent record; it cannot know which trades will profit. Off by default until real-data tests
-show it helps.
+On by default since v6.4 (set `"scan": {"enabled": false}` to turn it off). Once a day the
+agent ranks every coin by its trend and by how its trend rule has done on that coin over the
+last 90 days, and buys only the best 3 where both are positive. The dashboard shows today's watchlist. It picks coins with a good
+recent record; it cannot know which trades will profit. On 10 real coins over 5 years it was
+the only setting that stayed positive (+6.4%, while holding them lost 56.5%).
 
 ## 6. Risk limits (config.json -> "risk")
 
 | Limit | Default |
 | --- | --- |
-| Risk per trade (loss if the stop is hit) | 0.75% of equity |
+| Risk per trade (loss if the stop is hit) | 1.5% of equity |
 | Largest position | 25% of equity |
 | Daily loss before buys stop | 3% |
 | Drawdown before full stop (needs Resume) | 15% |

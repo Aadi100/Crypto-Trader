@@ -183,6 +183,32 @@ worst -8.86%; with the scan -0.24%, worst -1.02%, but only 2 round trips a year,
 coins pass in falling markets. Edge-only (no trend check): -0.85%. Off by default; added to
 research/round6_real_report.py so real data decides.
 
+## Third real-data result: 10 coins, 5 years, many-coin mode
+Holding all 10 equally: -56.5%. Whole period (return / largest drop / round trips):
+| Setting | Result |
+| --- | --- |
+| EMA 50/200 (old default) | -9.0% / 14.3% / 171 |
+| EMA 20/50 | -15.2% / 15.4% / 68, stopped for good in 2023 |
+| 20/50 + bigger positions | -15.4% / 16.2% / 29, stopped in 2023 |
+| 20/50 + bigger + trend only | -11.1% / 15.1% / 21, stopped in 2022 |
+| 20/50 + bigger + wider stop | -15.9% / 15.9% / 28, stopped in 2023 |
+| 20/50 + bigger, no market filter | -14.7% / 15.5% / 26, stopped in 2022 |
+| 20/50 + daily scan | +1.5% / 6.0% / 57 |
+| 20/50 + bigger + daily scan | +2.4% / 9.3% / 55 |
+| **20/50 + bigger + daily scan top 3** | **+6.4% / 6.8% / 46** |
+Reading: without the scan, every setting hit the 15% drawdown stop and then sat in cash (in
+live use you would press Resume). EMA 20/50's +18% on 5 coins did not repeat on 10 coins, so
+that earlier lead was partly luck. The daily scan was the only family that stayed positive and
+far from the stop. New defaults (v6.4): daily scan on, top 3 coins, 1.5% risk per trade, up to
+25% per coin, 35% BTC/ETH, 90% total. Picked as the best of 9, so it needs the next check.
+Raw: research/real_round3.json.
+
+## Round 7: check the scan's lead
+research/round7_real_report.py compares settings with the scan on (EMA 50/200, 30/100, top
+2 or 5, 60- or 180-day record, 0.75% risk), runs the default on two separate halves of the
+coins, adds an optional auto-resume after a drawdown stop (off by default), and lists when the
+drawdown stop fired.
+
 ## Next rounds (need real data)
 1. Run `python run.py backtest --days 730` on real BTC/USDT and ETH/USDT candles; walk-forward
    (tune on one year, test on the next).

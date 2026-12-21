@@ -4,7 +4,14 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from agent.config import load_config
+from agent.config import load_config as _load_config
+
+
+def load_config(path=None, scan=False):
+    """Mechanism tests run without the daily scan unless they ask for it."""
+    c = _load_config(path)
+    c["scan"] = dict(c["scan"], enabled=scan)
+    return c
 from agent.data import synthetic_universe
 from agent.exchanges import make_exchange, register_exchange, supported_exchanges
 from agent.fx import Converter
@@ -306,3 +313,26 @@ class TestDailyScan(unittest.TestCase):
         for t in res["trades"]:
             pass
         self.assertIn("not on watchlist", res["metrics"]["blocked_by_reason"])
+
+
+class TestRound7(unittest.TestCase):
+    def test_defaults_have_scan_on(self):
+        self.assertTrue(_load_config(None)["scan"]["enabled"])
+
+    def test_auto_resume_after_drawdown_stop(self):
+        from agent.risk import RiskGuard
+        r = dict(_load_config(None)["risk"], auto_resume_days=30)
+        g = RiskGuard(r, 1000)
+        g.on_bar(1000, "2025-01-01")
+        g.on_bar(800, "2025-01-02")
+        self.assertTrue(g.stopped)
+        g.on_bar(800, "2025-01-20")
+        self.assertTrue(g.stopped)
+        g.on_bar(790, "2025-02-01")
+        self.assertFalse(g.stopped)
+        self.assertEqual(g.peak, 790)
+        self.assertEqual(g.stops, [["2025-01-02", "2025-02-01"]])
+        g2 = RiskGuard(_load_config(None)["risk"], 1000)       # default: stays stopped
+        g2.on_bar(800, "2025-01-02")
+        g2.on_bar(800, "2026-01-02")
+        self.assertTrue(g2.stopped)

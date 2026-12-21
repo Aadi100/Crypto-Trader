@@ -61,10 +61,10 @@ class TestRiskGuard(unittest.TestCase):
     def test_sizing_respects_risk_and_cap(self):
         a = self.g.approve_buy("BTC/USDT", 100, 100, 98, 1000, 1000)
         self.assertTrue(a.ok)
-        # 0.75% of 1000 = 7.5 risk / 2 per unit = 3.75 units, but cap 25% = 2.5 units
+        # 1.5% of 1000 = 15 risk / 2 per unit = 7.5 units, but cap 25% = 2.5 units
         self.assertAlmostEqual(a.qty, 2.5)
         a = self.g.approve_buy("BTC/USDT", 100, 100, 80, 1000, 1000)
-        self.assertAlmostEqual(a.qty, 0.375)  # risk-limited: 7.5 / 20
+        self.assertAlmostEqual(a.qty, 0.75)  # risk-limited: 1.5% of 1000 = 15 / 20
 
     def test_rejections(self):
         self.assertFalse(self.g.approve_buy("DOGE/USDT", 100, 100, 98, 1000, 1000).ok)

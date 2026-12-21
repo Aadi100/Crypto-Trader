@@ -19,9 +19,9 @@ DEFAULT_CONFIG = {
     },
     "portfolio": {
         "max_positions": 5,
-        "max_total_exposure": 0.60,   # at most 60% of equity in coins, the rest stays in cash
-        "per_coin_cap": 0.15,         # any one altcoin: at most 15% of equity
-        "major_coin_cap": 0.25,       # BTC or ETH: at most 25%
+        "max_total_exposure": 0.90,   # round 6: at most 90% of equity in coins
+        "per_coin_cap": 0.25,         # any one altcoin: at most 25% of equity
+        "major_coin_cap": 0.35,       # BTC or ETH: at most 35%
         "max_correlation": 0.85,      # skip a coin that moves almost in step with one we hold
         "corr_window": 180,           # bars used for correlation (30 days of 4h candles)
         "market_filter": True,        # only buy while BTC is above its long average
@@ -46,10 +46,11 @@ DEFAULT_CONFIG = {
     "regime": {"er_period": 30, "trend_er": 0.30, "range_er": 0.20,
                 "vol_period": 24, "vol_lookback": 540, "vol_pct_max": 0.90},
     "risk": {
-        "risk_per_trade": 0.0075,     # round 4: lose at most 0.75% of equity if the stop is hit
+        "risk_per_trade": 0.015,      # round 6 real data: 1.5% with the daily scan
         "max_position_pct": 0.25,     # never more than 25% of equity in one position
         "daily_loss_limit": 0.03,     # stop new buys for the day after -3%
         "max_drawdown": 0.15,         # full stop after -15% from peak; needs manual Resume
+        "auto_resume_days": None,     # e.g. 30: resume by itself after a drawdown stop (off: you resume)
         "max_trades_per_day": 6,
         "price_tolerance": 0.02,      # refuse orders >2% away from last price
         "allowed_symbols": ["BTC/USDT", "ETH/USDT"],
@@ -80,10 +81,10 @@ DEFAULT_CONFIG = {
         "api_secret_env": "EXCHANGE_API_SECRET",
     },
     "scan": {                         # daily coin scan (many-coin mode)
-        "enabled": False,
+        "enabled": True,              # round 6 real data: the only setting profitable on 10 coins
         "edge_days": 90,              # recent results window
         "trend_days": 30,             # trend window
-        "top_k": 5,                   # trade at most this many coins each day
+        "top_k": 3,                   # trade at most this many coins each day
         "min_edge": 0.0,
         "min_trend": 0.0,
     },

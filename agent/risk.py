@@ -20,6 +20,8 @@ class RiskGuard:
         self.day_halted = False
         self.stopped = False          # drawdown stop: needs manual resume
         self.stop_reason = ""
+        self.stopped_on = None
+        self.stops = []               # (day stopped, day resumed or None)
         self.killed = False           # kill switch
 
     # --- state updates -------------------------------------------------------
@@ -33,7 +35,20 @@ class RiskGuard:
         dd = 1 - equity / self.peak if self.peak > 0 else 0
         if not self.stopped and dd >= self.c["max_drawdown"]:
             self.stopped = True
+            self.stopped_on = day_key
+            self.stops.append([day_key, None])
             self.stop_reason = f"drawdown {dd:.1%} >= limit {self.c['max_drawdown']:.0%}"
+        wait = self.c.get("auto_resume_days")
+        if self.stopped and wait and self.stopped_on and day_key != self.stopped_on:
+            from datetime import date
+            try:
+                gap = (date.fromisoformat(day_key) - date.fromisoformat(self.stopped_on)).days
+            except ValueError:
+                gap = 0
+            if gap >= wait:
+                self.stops[-1][1] = day_key
+                self.stopped, self.stop_reason, self.stopped_on = False, "", None
+                self.peak = equity
         day_pnl = equity / self.day_start_equity - 1 if self.day_start_equity > 0 else 0
         if not self.day_halted and day_pnl <= -self.c["daily_loss_limit"]:
             self.day_halted = True

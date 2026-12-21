@@ -1,0 +1,12 @@
+{"source":"Aadi ran research/round6_real_report.py on 2026-12-21, Binance, 10 coins, 4h, 2021-12-22 to 2026-12-21",
+ "hold_all_equal_pct":-56.51,
+ "variants":{
+  "EMA 50/200 (old default)":{"ret":-9.0,"dd":14.31,"trips":171,"years":{"2022":-3.37,"2023":-2.21,"2024":-4.02,"2025":-1.08,"2026":2.78}},
+  "EMA 20/50":{"ret":-15.16,"dd":15.36,"trips":68,"years":{"2022":-6.32,"2023":-8.24,"2024":0,"2025":0,"2026":0},"note":"drawdown stop fired in 2023, no trading after"},
+  "20/50 + bigger positions":{"ret":-15.42,"dd":16.18,"trips":29,"note":"stopped in 2023"},
+  "20/50 + bigger + trend only":{"ret":-11.07,"dd":15.06,"trips":21,"note":"stopped in 2022"},
+  "20/50 + bigger + wider stop 4 ATR":{"ret":-15.89,"dd":15.89,"trips":28,"note":"stopped in 2023"},
+  "20/50 + bigger, no market filter":{"ret":-14.67,"dd":15.45,"trips":26,"note":"stopped in 2022"},
+  "20/50 + daily scan":{"ret":1.49,"dd":5.96,"trips":57,"years":{"2022":-1.72,"2023":-2.42,"2024":-0.79,"2025":5.1,"2026":1.5}},
+  "20/50 + bigger + daily scan":{"ret":2.42,"dd":9.28,"trips":55,"years":{"2022":-3.44,"2023":-3.47,"2024":-0.42,"2025":7.66,"2026":2.5}},
+  "20/50 + bigger + daily scan top 3":{"ret":6.41,"dd":6.84,"trips":46,"years":{"2022":-2.58,"2023":-3.47,"2024":1.3,"2025":10.47,"2026":1.12}}}}

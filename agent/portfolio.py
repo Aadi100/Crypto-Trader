@@ -361,6 +361,7 @@ def portfolio_metrics(eng, prepared, cfg):
         "profit_factor": round(sum(wins) / sum(losses), 2) if losses and sum(losses) > 0 else None,
         "fees_paid": round(sum(t["fee"] for t in eng.trades), 2),
         "blocked_orders": len(eng.blocked),
+        "drawdown_stops": eng.guard.stops,
         "blocked_by_reason": _count_reasons(eng.blocked),
         "pnl_by_coin": {k: round(v, 2) for k, v in sorted(per.items(), key=lambda kv: kv[1])},
     }
