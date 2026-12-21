@@ -130,6 +130,24 @@ Re-tuning chased whatever worked last year and did worse. Kept as a tool (agent/
 Also new: deploy/ kit for an Ubuntu server (systemd services that restart themselves, .env
 template, `run.py check`), and .env loading for manual runs.
 
+## First real-data result (Binance, Dec 2024 to Dec 2026, run by Aadi on 2026-12-21)
+Both years were falling markets. Settings compared on the older year, judged on the newer year:
+| Setting | BTC newer year | ETH newer year |
+| --- | --- | --- |
+| Holding the coin | -48.17% | -49.22% |
+| default (4h, EMA 50/200) | -1.93% | -1.30% |
+| 1h candles | -5.39% | -3.57% |
+| trend only | -1.95% | -1.24% |
+| momentum instead of trend | -3.04% | -3.33% |
+| wider stop 3.5 ATR | -2.34% | -1.66% |
+| EMA 20/50 | +6.49% | -2.20% |
+Reading: the agent protected money in a 48% fall, losing about 2%. It did not find a way to
+profit: no setting won on both coins. 1h candles were worst on both, which confirms the 4h
+choice. EMA 20/50's +6.49% on BTC is one result and not repeated on ETH, so defaults stay.
+Positions are small (0.75% risk per trade), so gains and losses are both small.
+Raw output: research/real_round1.json. Next: research/real_data_report2.py covers 5 years
+(rising and falling markets), 5 coins, per-year results and many-coin mode.
+
 ## Next rounds (need real data)
 1. Run `python run.py backtest --days 730` on real BTC/USDT and ETH/USDT candles; walk-forward
    (tune on one year, test on the next).

@@ -26,6 +26,7 @@ python -m unittest -v tests.test_agent tests.test_portfolio   # 35 tests
 python run.py backtest --synthetic            # offline demo data
 python run.py backtest --days 730             # real BTC/USDT candles from the exchange (public data, no key)
 python research/real_data_report.py           # real-data walk-forward test; paste its output into the chat
+python research/real_data_report2.py          # 5 years, 5 coins, per-year results; paste its output into the chat
 ```
 
 Copy `config.example.json` to `config.json` to change the pair, timeframe, fees or limits.

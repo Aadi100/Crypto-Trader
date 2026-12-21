@@ -3,7 +3,3 @@ config.json
 data/
 STOP
 __pycache__/
-dist/
-*.zip
-*.db
-.venv/
