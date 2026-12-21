@@ -230,6 +230,28 @@ one half of the coins and made 2.9% on the other. EMA 20/50 stays. The 180-day r
 so round 8 tries 90 to 365 days x top 2 to 4 on each half of the coins.
 Raw: research/real_round4.json.
 
+## Fifth real-data result (round 8): is the 180-day record real?
+5-year return, top 3 coins a day (all 10 / first 5 big coins / other 5 smaller coins):
+| Record length | All 10 | First 5 | Other 5 |
+| --- | --- | --- | --- |
+| 90 days | +6.4% | -1.9% | +2.9% |
+| 120 days | +11.2% | +11.9% | -3.5% |
+| 180 days | +17.1% | +23.8% | -6.1% |
+| 270 days | -6.9% | -7.7% | -2.5% |
+| 365 days | +23.0% | +23.1% | -1.8% |
+(top 2 and top 4 coins showed the same pattern; all 45 runs: no drawdown stop, largest drop
+at most 13.8%, while holding lost 35 to 78%.)
+Reading: the best length jumps around (180 good, 270 bad, 365 good), so picking one is partly
+luck. Almost all the profit came from the 5 big coins (BTC, ETH, SOL, XRP, BNB), mostly in 2023;
+on the 5 smaller coins nearly every setting lost a little. Only 90 days with top 2 was positive
+on all three groups, and that only by +0.5% to +5%. Firm conclusions: the scan protects money
+very reliably; its profit is not yet reliable. Defaults unchanged. Raw: research/real_round5.json.
+
+## Round 9: average several record lengths; big coins only
+agent/scan.py now accepts a list of record lengths and averages them (each scaled to 180 days),
+so no single lucky length decides. research/round9_real_report.py compares 180 days with blends
+of 90+180+365 and 120+180+270+365 on all 10, first 5, other 5, and BTC+ETH only.
+
 ## Next rounds (need real data)
 1. Run `python run.py backtest --days 730` on real BTC/USDT and ETH/USDT candles; walk-forward
    (tune on one year, test on the next).

@@ -336,3 +336,16 @@ class TestRound7(unittest.TestCase):
         g2.on_bar(800, "2025-01-02")
         g2.on_bar(800, "2026-01-02")
         self.assertTrue(g2.stopped)
+
+
+class TestRound9(unittest.TestCase):
+    def test_blended_record_windows(self):
+        from agent.scan import prepare
+        from agent.data import synthetic_ohlcv, resample
+        cfg = load_config(None, scan=True)
+        df = resample(synthetic_ohlcv(n=24 * 500, seed=4), "4h")
+        one = prepare(df.copy(), dict(cfg, scan=dict(cfg["scan"], edge_days=180)))["scan_edge"]
+        blend = prepare(df.copy(), dict(cfg, scan=dict(cfg["scan"], edge_days=[90, 180, 365])))["scan_edge"]
+        self.assertEqual(len(one), len(blend))
+        self.assertTrue(blend.notna().sum() > 0)
+        self.assertFalse(one.dropna().equals(blend.dropna()))

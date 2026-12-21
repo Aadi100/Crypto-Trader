@@ -5,7 +5,9 @@ Two scores per coin, both using only candles up to now (no look-ahead):
 - trend score: return over `trend_days`, divided by its volatility, and only if the price is
   above its slow average. Positive means a steady rise.
 - recent edge: what holding the coin only while the trend rule was "on" would have returned
-  over the last `edge_days`, minus fees for each switch. Positive means the rule has been
+  over the last `edge_days`, minus fees for each switch. `edge_days` can be a list such as
+  [90, 180, 365]: the windows are then averaged (each scaled to 180 days), so no single
+  window length decides. Positive means the rule has been
   working on this coin lately.
 
 A coin makes today's watchlist when both scores are above zero; the best `top_k` by recent
@@ -32,8 +34,13 @@ def prepare(df, cfg):
     ret = close.pct_change().fillna(0)
     fee = cfg["fee_rate"] + cfg["slippage"]
     strat = held * ret - held.diff().abs().fillna(0) * fee
-    n_edge = max(2, int(s.get("edge_days", 90) * bpd))
-    df["scan_edge"] = strat.rolling(n_edge, min_periods=n_edge // 2).sum()
+    days = s.get("edge_days", 180)
+    windows = days if isinstance(days, (list, tuple)) else [days]
+    parts = []
+    for d in windows:                     # several windows: average, each scaled to 180 days
+        n = max(2, int(d * bpd))
+        parts.append(strat.rolling(n, min_periods=n // 2).sum() * (180 / d if len(windows) > 1 else 1))
+    df["scan_edge"] = sum(parts) / len(parts)
     n_tr = max(2, int(s.get("trend_days", 30) * bpd))
     mom = close / close.shift(n_tr) - 1
     vol = ret.rolling(n_tr, min_periods=n_tr // 2).std() * math.sqrt(n_tr)
