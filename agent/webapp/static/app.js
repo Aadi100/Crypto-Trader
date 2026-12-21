@@ -177,6 +177,7 @@ Pages.overview = {
   render(v) {
     v.innerHTML = `
     <div class="card card-b" id="agentCard"></div>
+    <section class="card mt"><div class="card-h"><h2 id="waitTitle">What the agent is waiting for</h2><span class="sub" id="waitSub"></span></div><div class="card-b" id="waiting"></div></section>
     <div class="grid kpis mt" id="kpis"></div>
     <div class="grid cols-2 mt">
       <section class="card"><div class="card-h"><h2>Equity</h2><span class="sub" id="eqSub"></span>
@@ -219,7 +220,7 @@ Pages.overview = {
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         ${a.running ? `<button class="btn" data-act="stop">${icon('stop')}Stop</button>` : a.elsewhere ? '' : `<button class="btn primary" data-act="start">${icon('play')}Start paper trading</button>`}
-        ${(st.status === 'drawdown_stop' || ctl.kill) ? `<button class="btn" data-act="resume">Resume</button>` : ''}
+        ${(String(st.status || '').startsWith('stopped') || st.status === 'killed' || ctl.kill) ? `<button class="btn" data-act="resume">Resume</button>` : ''}
         <button class="btn" data-act="close_all">Close all</button>
         <button class="btn danger" data-act="kill">Kill switch</button>
       </div></div>`;
@@ -244,6 +245,8 @@ Pages.overview = {
     $('#wlCount').textContent = wl.length ? `${wl.filter(x => x.picked).length} picked of ${wl.length}` : '';
     $('#watch').innerHTML = wl.length ? watchTable(wl.slice(0, 8)) : '<div class="empty"><b>No scan yet</b>The daily scan runs on the first candle of each day.</div>';
     $('#mood').innerHTML = moodBlock(st.news, ov.fear_greed, ov.coin_news);
+    $('#waiting').innerHTML = waitingBlock(st, ov);
+    $('#waitSub').textContent = st.timeframe ? `acts when each ${st.timeframe} candle closes` : '';
     $('#moodSub').textContent = st.news && st.news.source && st.news.source !== 'none' ? 'by ' + st.news.source : '';
     if (S.lastTrades !== -1 && ov.trade_count !== S.lastTrades) this.loadSlow();
   },
@@ -259,6 +262,43 @@ function moodBlock(news, fg, coins) {
     <div class="row" style="margin-top:8px"><div><div class="t">News: ${esc(n.mood || 'neutral')} mood, ${esc(n.risk || 'low')} risk</div><div class="m">${esc(n.summary || 'No news reading yet')}</div></div></div>
     ${risky.length ? `<div class="notice warn" style="margin-top:6px"><div><b>Not buying ${esc(risky.map(c => c.coin).join(', '))}</b><br>High-risk headline: ${esc((risky[0].risk_headline || '').slice(0, 140))}</div></div>` : ''}
     <div style="margin-top:10px"><a href="#news" class="ghost">Open news</a></div>`;
+}
+
+function nextCandle(tf) {
+  const m = /^(\d+)([mhd])$/.exec(tf || ''); if (!m) return null;
+  const ms = +m[1] * {m: 60e3, h: 3600e3, d: 86400e3}[m[2]];
+  return new Date(Math.ceil(Date.now() / ms) * ms);
+}
+function waitingBlock(st, ov) {
+  if (!st.ts) return '<div class="empty"><b>Waiting for the first candle</b>Press Start; the first check runs within a minute.</div>';
+  const rows = [];
+  const add = (ok, title, text) => rows.push(`<div class="row"><span class="badge ${ok === true ? 'pos' : ok === false ? 'neg' : 'warn'}" style="min-width:64px;justify-content:center">${ok === true ? 'OK' : ok === false ? 'Blocking' : 'Waiting'}</span><div><div class="t">${title}</div><div class="m">${text}</div></div></div>`);
+  const mk = st.market || {};
+  if (mk.filter_on) {
+    const gap = mk.close && mk.ema ? 100 * (mk.close / mk.ema - 1) : null;
+    add(mk.ok, mk.ok ? 'Market filter: BTC is above its long average' : 'Market filter: BTC is below its long average',
+      `BTC ${price(mk.close)} vs its ${esc(mk.ema_len)}-candle average ${price(mk.ema)}${gap != null ? ` (${signed(gap, 1)}%)` : ''}. ` +
+      (mk.ok ? 'New buys are allowed.' : 'No new buys until BTC climbs back above it. This is what kept the agent in cash during the falling years.'));
+  }
+  const n = st.news || {};
+  add(n.risk !== 'high', n.risk === 'high' ? 'Market news: buys paused' : 'Market news: no pause', esc(n.summary || 'no reading yet'));
+  const risky = (ov.coin_news || []).filter(c => c.risk === 'high').map(c => c.coin);
+  if (risky.length) add(null, `Skipping coins with risk headlines: ${esc(risky.join(', '))}`, 'Only these coins; the rest can still be bought.');
+  const g = {ok: true, running: true}[st.status] ?? false;
+  add(g, g ? 'Risk guard: normal' : 'Risk guard: stopped', g ? 'Daily loss, drawdown and trade limits are fine.' : esc(st.status));
+  const picks = (st.watchlist || []).filter(x => x.picked);
+  const dec = st.decisions || {};
+  if (!picks.length) add(false, 'Daily scan: no coin qualifies today', 'No coin has both a rising trend and a good recent record. The scan runs again tomorrow.');
+  else picks.forEach(p => {
+    const d = dec[p.coin];
+    const sym = esc(String(p.coin).split(':').pop());
+    if (!d) add(null, `${sym}: picked today`, 'Waiting for its next candle.');
+    else if (d.action === 'buy') add(true, `${sym}: buy signal`, esc(d.reason));
+    else add(null, `${sym}: picked, no buy signal yet`, 'The trend strategy buys only on a fresh crossover of its fast and slow averages. ' + esc(String(d.reason).replace(/\s*\[.*\]\s*$/, '')));
+  });
+  const nc = nextCandle(st.timeframe);
+  if (nc) add(null, 'Next check', `${nc.toLocaleString(undefined, {weekday: 'short', hour: 'numeric', minute: '2-digit'})} (your time), when the next ${esc(st.timeframe)} candle closes.`);
+  return '<div class="list">' + rows.join('') + '</div>';
 }
 
 function watchTable(wl) {

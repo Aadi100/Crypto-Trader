@@ -28,6 +28,8 @@ from datetime import datetime, timedelta, timezone
 
 from .news import BEARISH_WORDS, BULLISH_WORDS, risk_flags
 
+COIN_EVENTS = {"hack", "exploit", "delisting"}
+
 UA = "Mozilla/5.0 (compatible; crypto-agent/7; personal research bot)"
 
 COIN_NAMES = {
@@ -62,7 +64,9 @@ DEFAULT_SOURCES = [
 def score_headline(title):
     t = (title or "").lower()
     severe, other = risk_flags(title)
-    high = severe + other
+    # only events that hit one coin directly; "crash", "ban", "fraud" and "collapse" in a headline
+    # are usually about the market or something else ("bank collapse fears ... bitcoin")
+    high = severe + [f for f in other if f in COIN_EVENTS]
     bull = sum(t.count(w) for w in BULLISH_WORDS)
     bear = sum(t.count(w) for w in BEARISH_WORDS)
     mood = "bullish" if bull > bear else "bearish" if bear > bull else "neutral"
@@ -255,11 +259,15 @@ def coin_views(items, hours=24, now=None):
             v = out.setdefault(c, {"coin": c, "mentions": 0, "bullish": 0, "bearish": 0,
                                    "risk": "low", "risk_headline": None})
             v["mentions"] += 1
-            if it["mood"] == "bullish":
+            if it["source"].startswith("CoinGecko") or it["title"].startswith("Trending #"):
+                sc = {"mood": "neutral", "risk": "low"}
+            else:
+                sc = score_headline(it["title"])      # re-score: rules may be newer than the item
+            if sc["mood"] == "bullish":
                 v["bullish"] += 1
-            elif it["mood"] == "bearish":
+            elif sc["mood"] == "bearish":
                 v["bearish"] += 1
-            if it["risk"] == "high" and v["risk"] != "high":
+            if sc["risk"] == "high" and v["risk"] != "high":
                 v["risk"], v["risk_headline"] = "high", it["title"]
     for v in out.values():
         d = v["bullish"] - v["bearish"]

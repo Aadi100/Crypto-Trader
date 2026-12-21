@@ -299,3 +299,11 @@ the whole market pauses only for a severe event (withdrawals halted, insolvency,
 liquidation cascade), a hack/ban/crash story about BTC, ETH, stablecoins or the biggest exchanges,
 or risk stories in at least 3 headlines and 10% of all headlines. Other risk stories give
 "medium" (no pause), and the per-coin news check still skips the coin named in them.
+
+## v7.0.2: show why there is no trade; narrower per-coin news block
+Aadi's first hours in the web app: no trades. The Overview now has "What the agent is waiting
+for": market filter (BTC vs its 500-candle average), market news pause, coins skipped for news,
+risk guard, each picked coin's latest decision, and the next candle time.
+The per-coin news check had skipped BTC, ETH, XRP and SOL over a headline about bank collapse
+fears; it now reacts only to hacks, exploits, delistings and severe events (withdrawals halted,
+insolvency, depeg), and re-scores stored headlines with the current rules.

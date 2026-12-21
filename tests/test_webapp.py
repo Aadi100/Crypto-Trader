@@ -225,3 +225,14 @@ def test_server_demo_backtest_job(server):
         time.sleep(0.5)
     assert j["status"] == "done", j["error"]
     assert j["result"]["curve"] and "total_return_pct" in j["result"]["metrics"]
+
+
+def test_generic_scary_words_do_not_block_a_coin():
+    # real headline seen 2026-12-21 that blocked BTC, ETH, XRP and SOL in v7.0.1
+    t = "'I'm Scared To Death'—Leak Fuels Bank Collapse Fears After Warning Sparked Bitcoin Price Panic"
+    assert score_headline(t)["risk"] == "low"
+    assert score_headline("Bitcoin exchange hacked for $40m")["risk"] == "high"
+    assert score_headline("Binance to delist three tokens")["risk"] == "high"
+    items = [{"ts": "2999-01-01 00:00:00", "source": "Forbes", "title": t, "coins": ["BTC"],
+              "mood": "neutral", "risk": "high", "flags": ["collapse"]}]       # stored by an older version
+    assert coin_views(items)["BTC"]["risk"] == "low"

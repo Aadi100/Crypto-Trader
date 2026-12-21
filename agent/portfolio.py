@@ -92,6 +92,7 @@ class PortfolioEngine:
         self.trades, self.blocked, self.curve = [], [], []
         self.last_decisions = {}
         self.market_ok = True
+        self.market_info = None
         self.last_vol = {}
         self.alerts = None
         self.scan_day, self.watchlist, self.scan_table = None, None, []
@@ -231,6 +232,7 @@ class PortfolioEngine:
             r = rows[self.market_key]
             e = r.get("mkt_ema", float("nan"))
             self.market_ok = (not (e == e)) or r["close"] > e
+            self.market_info = {"close": float(r["close"]), "ema": float(e) if e == e else None}
 
         # 5) decisions
         for k, r in sorted(rows.items(), key=lambda kv: self.rank.get(kv[0], 999)):
@@ -313,6 +315,10 @@ class PortfolioEngine:
             "exposure_pct": 100 * (eq - self.broker.cash) / eq if eq else 0,
             "display": self.conv.display(eq), "news": news.to_dict(),
             "watchlist": self.scan_table[:15],
+            "timeframe": self.cfg["timeframe"],
+            "market": {"filter_on": bool(self.pcfg.get("market_filter")), "ok": self.market_ok,
+                       "ema_len": self.pcfg.get("market_filter_ema", 500), "symbol": self.market_key,
+                       **(self.market_info or {})},
             "coin_news": [v for v in self.coin_news.values() if v.get("risk") == "high"][:10],
             "decisions": {k: {"action": d.action, "strategy": d.strategy, "reason": d.reason}
                           for k, d in list(self.last_decisions.items())[:40]},
