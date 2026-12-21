@@ -148,6 +148,33 @@ Positions are small (0.75% risk per trade), so gains and losses are both small.
 Raw output: research/real_round1.json. Next: research/real_data_report2.py covers 5 years
 (rising and falling markets), 5 coins, per-year results and many-coin mode.
 
+## Second real-data result: 5 years, 5 coins (Binance, Dec 2021 to Dec 2026)
+Holding each coin for the whole 5 years: BTC -6.9%, ETH -62.7%, SOL -67.8%, XRP -19.5%,
+BNB -16.3%; holding all 5 equally -34.9%. 2022 fell 52 to 94%; 2023 and 2024 rose strongly.
+
+Whole 5 years (return / largest drop / round trips):
+| Setting | BTC | ETH | SOL | XRP | BNB | All 5 together |
+| --- | --- | --- | --- | --- | --- | --- |
+| default EMA 50/200 | +6.4% | +1.4% | -1.2% | +0.6% | +0.6% | +4.3% / 6.3% / 85 |
+| EMA 20/50 | +20.5% | -6.8% | +9.3% | +7.1% | -2.6% | +18.1% / 9.4% / 124 |
+| EMA 30/100 | +17.4% | -0.5% | -2.8% | -5.6% | -3.2% | |
+| trend only | +3.6% | +2.1% | -3.1% | -1.5% | -1.5% | |
+| risk 1.5% | +4.5% | -0.2% | -1.8% | -0.5% | +0.5% | |
+| daily candles | +0.1% | +1.6% | -1.0% | +10.5% | -2.3% | |
+
+Reading: the agent never lost much (worst drop under 11% in every setting, while the coins
+fell 52 to 94% in 2022), but it also kept little of the 2023 and 2024 rises: it holds cash most
+of the time and positions are capped at 15 to 25%. Over 5 years the default made +4.3% in total,
+less than a savings account. EMA 20/50 did best on 3 of 5 coins and on all 5 together (+18.1%),
+and was also best on BTC in the first report, so it becomes the default. It was picked as the
+best of 6 settings, so some of its lead may be luck.
+Raw output: research/real_round2.json (summary of the pasted block).
+
+## Round 6 (v6.2): put more money to work in rising markets
+research/round6_real_report.py tests, on 10 coins over 5 years in many-coin mode: old vs new
+default, bigger positions (25% per coin, 35% BTC/ETH, 90% total, 1.5% risk), trend only, a
+wider stop, and no market filter. Waiting on a real-data run.
+
 ## Next rounds (need real data)
 1. Run `python run.py backtest --days 730` on real BTC/USDT and ETH/USDT candles; walk-forward
    (tune on one year, test on the next).

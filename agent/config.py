@@ -35,7 +35,7 @@ DEFAULT_CONFIG = {
     "slippage": 0.0005,       # 0.05% assumed price slippage per fill
     "db_path": "data/agent.db",
     "strategies": {
-        "trend": {"fast": 50, "slow": 200, "atr_period": 14, "atr_mult": 2.5, "cross_window": 6},
+        "trend": {"fast": 20, "slow": 50, "atr_period": 14, "atr_mult": 2.5, "cross_window": 6},  # real data, 5 yrs
         "meanrev": {"bb_period": 20, "bb_std": 2.0, "rsi_period": 14,
                      "rsi_buy": 30, "rsi_exit": 55, "atr_period": 14, "atr_mult": 2.0},
         "momentum": {"enabled": False, "lookback": 72, "threshold": 0.03, "atr_period": 14,

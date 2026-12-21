@@ -251,7 +251,8 @@ class TestRound5(unittest.TestCase):
         self.assertEqual(len(list(candidates(grid))), 2)
         c = apply(cfg, {"strategies__trend__fast,strategies__trend__slow": (20, 50)})
         self.assertEqual((c["strategies"]["trend"]["fast"], c["strategies"]["trend"]["slow"]), (20, 50))
-        self.assertEqual(cfg["strategies"]["trend"]["fast"], 50)            # original untouched
+        c2 = apply(cfg, {"strategies__trend__fast,strategies__trend__slow": (50, 200)})
+        self.assertEqual(cfg["strategies"]["trend"]["fast"], 20)            # original untouched
         self.assertEqual(c["risk"], cfg["risk"])                            # limits never tuned
         df = resample(synthetic_ohlcv(n=6000, seed=2), "4h")
         best, _ = tune(df.iloc[:1000], cfg, grid)
