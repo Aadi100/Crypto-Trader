@@ -1,0 +1,8 @@
+{"source":"Aadi ran research/round7_real_report.py on 2026-12-21, Binance, 10 coins, 4h, 5 years",
+ "variants":{"default v6.4":[6.41,6.84,46],"EMA 50/200":[-3.0,9.96,25],"EMA 30/100":[-1.23,10.07,43],
+ "scan top 2":[3.65,7.48,38],"scan top 5":[2.42,9.28,55],"scan 60-day":[7.14,13.8,41],"scan 180-day":[17.1,8.04,40],
+ "risk 0.75%":[1.85,4.97,47],"auto-resume 30d":[6.41,6.84,46],"no scan":[-15.42,16.18,29],
+ "first 5 coins":[-1.86,9.12,38],"other 5 coins":[2.94,6.97,26]},
+ "fields":["return_pct","max_drawdown_pct","round_trips"],
+ "years_180d":{"2022":0.0,"2023":10.03,"2024":-2.1,"2025":9.53,"2026":-0.76},
+ "hold":{"all 10":-56.51,"first 5":-34.87,"other 5":-78.15}}

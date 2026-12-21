@@ -209,6 +209,27 @@ research/round7_real_report.py compares settings with the scan on (EMA 50/200, 3
 coins, adds an optional auto-resume after a drawdown stop (off by default), and lists when the
 drawdown stop fired.
 
+## Fourth real-data result (round 7): 10 coins, 5 years, scan on
+| Setting | 5 years | Largest drop | Trips |
+| --- | --- | --- | --- |
+| default v6.4 (scan top 3, 90-day record) | +6.41% | 6.84% | 46 |
+| EMA 50/200 | -3.00% | 9.96% | 25 |
+| EMA 30/100 | -1.23% | 10.07% | 43 |
+| scan top 2 | +3.65% | 7.48% | 38 |
+| scan top 5 | +2.42% | 9.28% | 55 |
+| scan 60-day record | +7.14% | 13.80% | 41 |
+| **scan 180-day record** | **+17.10%** | **8.04%** | 40 |
+| risk 0.75% per trade | +1.85% | 4.97% | 47 |
+| no scan | -15.42% | 16.18% | 29, stopped 2023-02-16 |
+| default, first 5 coins only (hold -34.9%) | -1.86% | 9.12% | 38 |
+| default, other 5 coins only (hold -78.2%) | +2.94% | 6.97% | 26 |
+Reading: with the scan the agent never hit the 15% stop and lost at most 5 to 14% at any
+point, while holding lost 35 to 78%. Profit is small and not steady: the default lost 1.9% on
+one half of the coins and made 2.9% on the other. EMA 20/50 stays. The 180-day record did best
+(2023 +10.0%, 2025 +9.5%) and becomes the default (v6.5), but as the best of 11 it may be luck,
+so round 8 tries 90 to 365 days x top 2 to 4 on each half of the coins.
+Raw: research/real_round4.json.
+
 ## Next rounds (need real data)
 1. Run `python run.py backtest --days 730` on real BTC/USDT and ETH/USDT candles; walk-forward
    (tune on one year, test on the next).
