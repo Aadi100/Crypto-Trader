@@ -77,6 +77,23 @@ def run_replay(config, df=None, delay=0.0, bars=None):
     return eng
 
 
+def _cached_candles(cache, m, tf, hist_days, ex, max_bars):
+    """Full history once per coin, then only the last few days on each poll.
+
+    Saves re-downloading ~500 days of candles for every coin every 30 seconds.
+    """
+    old = cache.get(m.key)
+    if old is None or old.empty:
+        df = fetch_ohlcv(m.exchange, m.symbol, tf, days=hist_days, ex=ex)
+    else:
+        recent = fetch_ohlcv(m.exchange, m.symbol, tf, days=3, ex=ex)
+        df = pd.concat([old, recent])
+        df = df[~df.index.duplicated(keep="last")].sort_index()
+    df = df.iloc[-max_bars:]
+    cache[m.key] = df
+    return df
+
+
 def run_portfolio_feed(config, max_cycles=None, exchanges=None):
     """Multi-coin paper trading across one or more exchanges (public data only).
 
@@ -91,7 +108,7 @@ def run_portfolio_feed(config, max_cycles=None, exchanges=None):
     exs = exchanges or {n: make_exchange(n) for n in config["exchanges"]}
     conv = Converter(config["account_currency"], manual_rates=config.get("fx_rates"))
     news = NewsService(config)
-    eng, last_uni, last_bar = None, 0.0, {}
+    eng, last_uni, last_bar, cache = None, 0.0, {}, {}
     tf = config["timeframe"]
     hist_days = history_days(config["timeframe"], config["paper"]["history_bars"])
     cycles = 0
@@ -114,7 +131,8 @@ def run_portfolio_feed(config, max_cycles=None, exchanges=None):
                 print(f"[agent] trading universe: {', '.join(eng.markets)}")
             rows, fills = {}, {}
             for key, m in eng.markets.items():
-                df = fetch_ohlcv(m.exchange, m.symbol, tf, days=hist_days, ex=exs[m.exchange])
+                df = _cached_candles(cache, m, tf, hist_days, exs[m.exchange],
+                                     config["paper"]["history_bars"])
                 data = eng.brain.prepare(df)
                 eng.returns[key] = data["close"].pct_change()
                 ts = data.index[-1]

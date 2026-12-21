@@ -349,3 +349,24 @@ class TestRound9(unittest.TestCase):
         self.assertEqual(len(one), len(blend))
         self.assertTrue(blend.notna().sum() > 0)
         self.assertFalse(one.dropna().equals(blend.dropna()))
+
+
+def test_candle_cache_appends_recent_only(monkeypatch):
+    import types
+    from agent import paper
+    from agent.data import synthetic_ohlcv
+    full = synthetic_ohlcv(n=600, seed=3)
+    calls = []
+
+    def fake(exchange, symbol, tf, days, ex=None):
+        calls.append(days)
+        return full.iloc[:500] if days > 3 else full.iloc[495:510]
+    monkeypatch.setattr(paper, "fetch_ohlcv", fake)
+    m = types.SimpleNamespace(key="x:BTC/USDT", exchange="x", symbol="BTC/USDT")
+    cache = {}
+    a = paper._cached_candles(cache, m, "4h", 100, None, 1000)
+    b = paper._cached_candles(cache, m, "4h", 100, None, 1000)
+    assert calls == [100, 3]
+    assert len(a) == 500 and len(b) == 510 and b.index.is_unique
+    c = paper._cached_candles(cache, m, "4h", 100, None, 505)
+    assert len(c) == 505

@@ -252,6 +252,20 @@ agent/scan.py now accepts a list of record lengths and averages them (each scale
 so no single lucky length decides. research/round9_real_report.py compares 180 days with blends
 of 90+180+365 and 120+180+270+365 on all 10, first 5, other 5, and BTC+ETH only.
 
+## Sixth real-data result (round 9): blended record lengths
+5-year return, top 3 coins a day:
+| Scan record | All 10 | First 5 | Other 5 | BTC+ETH |
+| --- | --- | --- | --- | --- |
+| 180 days | +17.1% | +23.8% | -6.1% | +7.7% |
+| 90+180+365 blend | +19.6% | +17.4% | -1.4% | +4.0% |
+| 120+180+270+365 blend | +15.4% | +13.9% | -4.3% | +2.2% |
+Blend 90+180+365 on all 10: largest drop 8.2%, 44 round trips; by year 2023 +10.3%,
+2024 -1.1%, 2025 +8.8%, 2026 +0.8%. It is the best on all 10 coins and loses least on the
+smaller coins, so it is the new default (v6.7). Raw: research/real_round6.json.
+Further tuning on the same 5 years would start fitting the past; the next test is paper
+trading on live prices for a few weeks. v6.7 also caches candles in multi-coin paper mode
+(full history once, then 3 days per poll).
+
 ## Next rounds (need real data)
 1. Run `python run.py backtest --days 730` on real BTC/USDT and ETH/USDT candles; walk-forward
    (tune on one year, test on the next).

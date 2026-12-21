@@ -82,7 +82,7 @@ DEFAULT_CONFIG = {
     },
     "scan": {                         # daily coin scan (many-coin mode)
         "enabled": True,              # round 6 real data: the only setting profitable on 10 coins
-        "edge_days": 180,             # recent results window (round 7 real data: 180 beat 60 and 90)
+        "edge_days": [90, 180, 365], # blend of record lengths (round 9 real data: steadiest, +19.6% on 10 coins)
         "trend_days": 30,             # trend window
         "top_k": 3,                   # trade at most this many coins each day
         "min_edge": 0.0,
