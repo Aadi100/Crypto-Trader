@@ -30,6 +30,9 @@ VARIANTS = {
     "20/50 + bigger + trend only": dict(BIGGER, strategies__meanrev__enabled=False),
     "20/50 + bigger + wider stop 4 ATR": dict(BIGGER, strategies__trend__atr_mult=4.0),
     "20/50 + bigger, no market filter": dict(BIGGER, portfolio__market_filter=False),
+    "20/50 + daily scan": {"scan__enabled": True},
+    "20/50 + bigger + daily scan": dict(BIGGER, scan__enabled=True),
+    "20/50 + bigger + daily scan top 3": dict(BIGGER, scan__enabled=True, scan__top_k=3),
 }
 
 

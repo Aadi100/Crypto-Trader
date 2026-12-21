@@ -52,6 +52,11 @@ R4 = {
     "risk 1.5% per trade": {"risk__risk_per_trade": 0.015},
 }
 VARIANTS.update(R4)
+R7 = {"v6.2 baseline": {}, "daily scan top 5": {"scan__enabled": True},
+      "daily scan top 3": {"scan__enabled": True, "scan__top_k": 3},
+      "daily scan, 60-day edge": {"scan__enabled": True, "scan__edge_days": 60},
+      "daily scan, edge only": {"scan__enabled": True, "scan__min_trend": -99}}
+VARIANTS.update(R7)
 ROUND3B = ["4h candles", "4h + trend only", "4h + filter EMA 500", "4h + max 3 coins"]
 
 
@@ -81,7 +86,7 @@ def summarize(rows):
 
 if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else "train"
-    names = (list(VARIANTS) if mode == "train" else ROUND3B if mode == "train4h" else list(R4) if mode == "train4"
+    names = (list(VARIANTS) if mode == "train" else ROUND3B if mode == "train4h" else list(R4) if mode == "train4" else ["daily scan, edge only"] if mode == "train7b" else list(R7) if mode == "train7"
              else [sys.argv[3] if len(sys.argv) > 3 else "v3 baseline", sys.argv[2]])
     seeds = TEST_SEEDS if mode == "test" else TRAIN_SEEDS
     with Pool(min(8, os.cpu_count() or 2)) as pool:

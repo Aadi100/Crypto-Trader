@@ -79,6 +79,14 @@ DEFAULT_CONFIG = {
         "api_key_env": "EXCHANGE_API_KEY",      # switch 3: your own keys, from env only
         "api_secret_env": "EXCHANGE_API_SECRET",
     },
+    "scan": {                         # daily coin scan (many-coin mode)
+        "enabled": False,
+        "edge_days": 90,              # recent results window
+        "trend_days": 30,             # trend window
+        "top_k": 5,                   # trade at most this many coins each day
+        "min_edge": 0.0,
+        "min_trend": 0.0,
+    },
     "alerts": {"token_env": "TELEGRAM_BOT_TOKEN", "chat_env": "TELEGRAM_CHAT_ID",
                "events": ["trade", "status", "error"]},
     "paper": {"poll_seconds": 30, "history_bars": 3000},

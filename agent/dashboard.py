@@ -86,6 +86,8 @@ dialog .f{display:flex;gap:8px;justify-content:flex-end;padding:12px 20px 16px}
  <div class="card panel decision" id="decision"><h2>Latest decision</h2><div class="empty">No decision yet</div></div>
 </section>
 
+<section class="card panel" style="margin-bottom:12px" id="wlPanel" hidden><h2>Today's watchlist <span class="count" id="wlCount"></span></h2><div class="tbl" id="watchlist"></div></section>
+
 <section class="card panel" style="margin-bottom:12px"><h2>Open positions <span class="count" id="posCount"></span></h2><div class="tbl" id="positions"></div></section>
 
 <section class="card panel" style="margin-bottom:12px">
@@ -166,6 +168,10 @@ async function load(){try{
  $('#positions').innerHTML=pos.length?`<table><thead><tr><th>Coin</th><th class="num">Amount</th><th class="num">Bought at</th><th class="num">Now</th><th class="num">Stop-loss</th><th class="num">Value (${ccy})</th><th class="num">Change</th><th>Strategy</th></tr></thead><tbody>`+
   pos.map(p=>{const ch=p.entry?100*(p.price/p.entry-1):0;return `<tr><td>${esc(p.symbol)}</td><td class="num">${px(p.qty)}</td><td class="num">${px(p.entry)}</td><td class="num">${px(p.price)}</td><td class="num">${px(p.stop)}</td><td class="num">${money(p.value)}</td><td class="num ${cls(ch)}">${signed(ch,1)}%</td><td>${esc(p.strategy)}</td></tr>`}).join('')+'</tbody></table>'
   :'<div class="empty">No open positions. The agent is holding cash.</div>';
+ const wl=st.watchlist||[];$('#wlPanel').hidden=!wl.length;
+ $('#wlCount').textContent=wl.length?`· ${wl.filter(x=>x.picked).length} picked of ${wl.length}`:'';
+ $('#watchlist').innerHTML=wl.length?`<table><thead><tr><th>Coin</th><th class="num">Recent result</th><th class="num">Trend score</th><th>Today</th></tr></thead><tbody>`+
+  wl.map(x=>`<tr><td>${esc(x.coin)}</td><td class="num ${cls(x.edge_pct)}">${signed(x.edge_pct,1)}%</td><td class="num ${cls(x.trend)}">${money(x.trend,2)}</td><td>${x.picked?'<span class="side buy">May buy</span>':'<span class="side sell">Skip</span>'}</td></tr>`).join('')+'</tbody></table>':'';
  let d=st.last_decision;if(st.decisions){const e=Object.entries(st.decisions);const a=e.find(([,v])=>v.action!=='hold')||e[0];if(a)d={action:a[1].action,coin:a[0],reason:a[1].reason}}
  const n=st.news||{};
  $('#decision').innerHTML='<h2>Latest decision</h2>'+(d?`<div class="act">${esc(d.action)}${d.coin?' · '+esc(d.coin):''}</div><p>${esc(d.reason)}</p>`:'<div class="empty">No decision yet</div>')+

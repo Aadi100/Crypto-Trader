@@ -94,6 +94,7 @@ class PortfolioEngine:
         self.market_ok = True
         self.last_vol = {}
         self.alerts = None
+        self.scan_day, self.watchlist, self.scan_table = None, None, []
         stable = {"USDT", "USDC", "FDUSD", "USD", "BUSD", "DAI"}
         self.market_key = next((m.key for m in markets if m.base == "BTC" and m.quote in stable), None)
 
@@ -218,7 +219,13 @@ class PortfolioEngine:
             self.journal.equity(ts, eq)
         self.apply_controls(ts)
 
-        # 4) market filter: BTC above its long average means the whole market may be bought
+        # 4) daily scan: once per day, pick the coins that may be bought today
+        if self.cfg.get("scan", {}).get("enabled") and str(ts)[:10] != self.scan_day:
+            from . import scan
+            self.watchlist, self.scan_table = scan.pick(rows, self.cfg)
+            self.scan_day = str(ts)[:10]
+
+        # 5) market filter: BTC above its long average means the whole market may be bought
         if self.market_key in rows:
             r = rows[self.market_key]
             e = r.get("mkt_ema", float("nan"))
@@ -255,6 +262,8 @@ class PortfolioEngine:
                                       f"{p.get('market_filter_ema', 200)}-candle average")
         if p.get("strategies") and d.strategy not in p["strategies"]:
             return
+        if self.watchlist is not None and k not in self.watchlist:
+            return self._block(ts, k, f"{d.strategy} buy refused: not on today's watchlist")
         rate = self.rate(m.quote)
         if math.isnan(rate):
             return self._block(ts, k, f"no price to convert {m.quote} to {self.cfg['account_currency']}")
@@ -297,6 +306,7 @@ class PortfolioEngine:
             "status": self.guard.status, "positions": pos, "universe": list(self.markets),
             "exposure_pct": 100 * (eq - self.broker.cash) / eq if eq else 0,
             "display": self.conv.display(eq), "news": news.to_dict(),
+            "watchlist": self.scan_table[:15],
             "decisions": {k: {"action": d.action, "strategy": d.strategy, "reason": d.reason}
                           for k, d in list(self.last_decisions.items())[:40]},
         })
@@ -363,5 +373,6 @@ def _count_reasons(blocked):
         r = "correlation" if "moves with" in r else r
         r = "max positions" if "positions" in r else r
         r = "market filter" if r.startswith("market filter") else r
+        r = "not on watchlist" if "watchlist" in r else r
         out[r] = out.get(r, 0) + 1
     return out

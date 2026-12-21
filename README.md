@@ -22,7 +22,7 @@ The agent needs a computer or server to run. You can watch the dashboard from yo
 ## 2. Test it
 
 ```
-python -m unittest -v tests.test_agent tests.test_portfolio   # 35 tests
+python -m unittest -v tests.test_agent tests.test_portfolio   # 36 tests
 python run.py backtest --synthetic            # offline demo data
 python run.py backtest --days 730             # real BTC/USDT candles from the exchange (public data, no key)
 python research/real_data_report.py           # real-data walk-forward test; paste its output into the chat
@@ -110,6 +110,13 @@ In config.json:
 Multi-coin mode is paper only in this version. Exchanges ccxt doesn't cover can be added with
 `agent.exchanges.register_exchange()`. Decentralized exchanges need a wallet and on-chain
 signing and are not wired in.
+
+### Daily coin scan
+Set `"scan": {"enabled": true}` in config.json. Once a day the agent ranks every coin by its
+trend and by how its trend rule has done on that coin over the last 90 days, and buys only the
+best 5 where both are positive. The dashboard shows today's watchlist. It picks coins with a good
+recent record; it cannot know which trades will profit. Off by default until real-data tests
+show it helps.
 
 ## 6. Risk limits (config.json -> "risk")
 

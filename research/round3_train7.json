@@ -1,0 +1,38 @@
+{
+  "v6.2 baseline": {
+    "median_return_pct": -2.58,
+    "worst_return_pct": -8.86,
+    "median_max_dd_pct": 7.27,
+    "profitable": "2 of 10",
+    "median_round_trips": 40.5,
+    "median_fees": 10.63,
+    "median_hold_all_pct": -26.03
+  },
+  "daily scan top 5": {
+    "median_return_pct": -0.24,
+    "worst_return_pct": -1.02,
+    "median_max_dd_pct": 1.04,
+    "profitable": "5 of 10",
+    "median_round_trips": 2.0,
+    "median_fees": 0.53,
+    "median_hold_all_pct": -26.03
+  },
+  "daily scan top 3": {
+    "median_return_pct": -0.24,
+    "worst_return_pct": -1.02,
+    "median_max_dd_pct": 1.04,
+    "profitable": "5 of 10",
+    "median_round_trips": 2.0,
+    "median_fees": 0.53,
+    "median_hold_all_pct": -26.03
+  },
+  "daily scan, 60-day edge": {
+    "median_return_pct": -0.79,
+    "worst_return_pct": -2.86,
+    "median_max_dd_pct": 1.54,
+    "profitable": "3 of 10",
+    "median_round_trips": 3.5,
+    "median_fees": 0.92,
+    "median_hold_all_pct": -26.03
+  }
+}

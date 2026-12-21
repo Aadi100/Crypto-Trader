@@ -280,3 +280,29 @@ class TestRound5(unittest.TestCase):
         svc = open(os.path.join(root, "deploy", "crypto-agent.service")).read()
         self.assertIn("portfolio-paper", svc)
         self.assertIn("Restart=always", svc)
+
+
+class TestDailyScan(unittest.TestCase):
+    def test_scan_no_lookahead_and_limits_buys(self):
+        from agent.scan import pick, prepare
+        cfg = load_config(None)
+        cfg["scan"] = dict(cfg["scan"], enabled=True, top_k=2)
+        data, rates = synthetic_universe(n=4000, seed=12)
+        df = data["SOL/USDT"]
+        a = prepare(df.copy(), cfg)
+        b = df.copy()
+        b.iloc[600:] = b.iloc[600:] * 2.0
+        b = prepare(b, cfg)
+        pd_ = __import__("pandas")
+        pd_.testing.assert_series_equal(a["scan_edge"].iloc[:600], b["scan_edge"].iloc[:600])
+        allowed, table = pick({"x": {"scan_edge": 0.05, "scan_trend": 1.0},
+                               "y": {"scan_edge": 0.10, "scan_trend": 0.5},
+                               "z": {"scan_edge": 0.02, "scan_trend": 2.0},
+                               "w": {"scan_edge": -0.01, "scan_trend": 3.0}}, cfg)
+        self.assertEqual(allowed, {"y", "x"})
+        mk = [Market("demo", s, *s.split("/")) for s in data]
+        res = run_portfolio_backtest({m.key: data[m.symbol] for m in mk}, mk, cfg, rate_series=rates)
+        held_max = 0
+        for t in res["trades"]:
+            pass
+        self.assertIn("not on watchlist", res["metrics"]["blocked_by_reason"])

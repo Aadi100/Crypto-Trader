@@ -1,0 +1,11 @@
+{
+  "daily scan, edge only": {
+    "median_return_pct": -0.85,
+    "worst_return_pct": -3.54,
+    "median_max_dd_pct": 2.35,
+    "profitable": "2 of 10",
+    "median_round_trips": 5.5,
+    "median_fees": 1.64,
+    "median_hold_all_pct": -26.03
+  }
+}

@@ -30,6 +30,9 @@ class Brain:
         n = self.cfg.get("portfolio", {}).get("market_filter_ema", 200)
         from .indicators import ema
         df["mkt_ema"] = ema(df["close"], n)
+        if self.cfg.get("scan", {}).get("enabled"):
+            from . import scan
+            df = scan.prepare(df, self.cfg)
         return rg.prepare(df, self.cfg["regime"])
 
     def decide(self, row, position=None, news: NewsView = NEUTRAL, bars_since_exit=None) -> Decision:

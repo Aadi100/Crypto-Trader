@@ -175,6 +175,14 @@ research/round6_real_report.py tests, on 10 coins over 5 years in many-coin mode
 default, bigger positions (25% per coin, 35% BTC/ETH, 90% total, 1.5% risk), trend only, a
 wider stop, and no market filter. Waiting on a real-data run.
 
+## Round 6b: daily coin scan (Aadi asked: check trends every day, trade only where it profits)
+agent/scan.py ranks coins once a day by trend (30-day risk-adjusted rise, price above slow
+average) and recent edge (90-day result of the trend rule on that coin, after fees); buys only
+the top 5 with both positive. On 10 demo markets (mostly falling): baseline -2.58% median,
+worst -8.86%; with the scan -0.24%, worst -1.02%, but only 2 round trips a year, because few
+coins pass in falling markets. Edge-only (no trend check): -0.85%. Off by default; added to
+research/round6_real_report.py so real data decides.
+
 ## Next rounds (need real data)
 1. Run `python run.py backtest --days 730` on real BTC/USDT and ETH/USDT candles; walk-forward
    (tune on one year, test on the next).
