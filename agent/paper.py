@@ -94,7 +94,8 @@ def _cached_candles(cache, m, tf, hist_days, ex, max_bars):
     return df
 
 
-def run_portfolio_feed(config, max_cycles=None, exchanges=None):
+def run_portfolio_feed(config, max_cycles=None, exchanges=None, stop_event=None, journal=None,
+                       on_engine=None):
     """Multi-coin paper trading across one or more exchanges (public data only).
 
     Every `universe.refresh_hours` it re-discovers coins; each poll it fetches recent candles
@@ -104,15 +105,16 @@ def run_portfolio_feed(config, max_cycles=None, exchanges=None):
     from .fx import Converter
     from .portfolio import PortfolioEngine
     from .universe import build_universe
-    journal = Journal(config["db_path"])
+    journal = journal or Journal(config["db_path"])
     exs = exchanges or {n: make_exchange(n) for n in config["exchanges"]}
     conv = Converter(config["account_currency"], manual_rates=config.get("fx_rates"))
-    news = NewsService(config)
+    news = NewsService(config, journal=journal)
     eng, last_uni, last_bar, cache = None, 0.0, {}, {}
     tf = config["timeframe"]
     hist_days = history_days(config["timeframe"], config["paper"]["history_bars"])
     cycles = 0
-    while max_cycles is None or cycles < max_cycles:
+    stopped = (lambda: stop_event.is_set()) if stop_event is not None else (lambda: False)
+    while (max_cycles is None or cycles < max_cycles) and not stopped():
         cycles += 1
         try:
             if eng is None or time.time() - last_uni > config["universe"]["refresh_hours"] * 3600:
@@ -129,6 +131,8 @@ def run_portfolio_feed(config, max_cycles=None, exchanges=None):
                 last_uni = time.time()
                 journal.set("universe", [m.key for m in eng.markets.values()])
                 print(f"[agent] trading universe: {', '.join(eng.markets)}")
+                if on_engine:
+                    on_engine(eng)
             rows, fills = {}, {}
             for key, m in eng.markets.items():
                 df = _cached_candles(cache, m, tf, hist_days, exs[m.exchange],
@@ -147,7 +151,12 @@ def run_portfolio_feed(config, max_cycles=None, exchanges=None):
                         if m.exchange == name and m.symbol in t and t[m.symbol].get("last"):
                             fills[key] = float(t[m.symbol]["last"])
                 now = pd.Timestamp.now(tz="UTC")
-                eng.step(now, rows, news.current())
+                wl = eng.watchlist or set()
+                news.coins = sorted({m.base for k, m in eng.markets.items() if k in wl or k in eng.broker.positions}
+                                    or {m.base for m in list(eng.markets.values())[:8]})
+                view = news.current()
+                eng.coin_news = news.coin_views
+                eng.step(now, rows, view)
                 for key, px in fills.items():          # act on this close right away
                     eng._execute_pending(now, key, px)
                 print(f"[agent] {now:%Y-%m-%d %H:%M} equity {eng.equity():.2f} "
@@ -159,7 +168,12 @@ def run_portfolio_feed(config, max_cycles=None, exchanges=None):
             print(f"[agent] error: {e}")
             if eng is not None and getattr(eng, "alerts", None):
                 eng.alerts.error(f"{type(e).__name__}: {e}")
-        time.sleep(config["paper"]["poll_seconds"])
+        journal.set("heartbeat", time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime()))
+        if stop_event is not None:
+            stop_event.wait(config["paper"]["poll_seconds"])
+        else:
+            time.sleep(config["paper"]["poll_seconds"])
+    return eng
 
 
 def run_portfolio_replay(config, seed=7, bars=None):

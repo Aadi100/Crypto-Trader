@@ -72,6 +72,15 @@ DEFAULT_CONFIG = {
         "pause_on_high_risk": True,
         "bearish_size_mult": 0.5,
         "bearish_min_confidence": 0.6,
+        "scraper": {                  # more data: news sites, Reddit, Google News, trending coins
+            "enabled": True,
+            "interval_minutes": 30,
+            "min_delay": 2.0,         # seconds between requests to the same site
+            "block_hours": 24,        # a coin with a high-risk headline this recent can't be bought
+            "per_coin_block": True,
+            "google_news_max_coins": 8,
+            "sources": None,          # None = built-in list (see agent/scraper.py DEFAULT_SOURCES)
+        },
     },
     "live": {
         "enabled": False,             # switch 1 of 3
@@ -92,6 +101,7 @@ DEFAULT_CONFIG = {
                "events": ["trade", "status", "error"]},
     "paper": {"poll_seconds": 30, "history_bars": 3000},
     "dashboard": {"host": "127.0.0.1", "port": 8765, "password_env": "DASHBOARD_PASSWORD"},
+    "app": {"autostart_agent": False},  # web app: start paper trading when the app opens
 }
 
 

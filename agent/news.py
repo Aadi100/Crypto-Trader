@@ -154,20 +154,54 @@ def fetch_fear_greed(timeout=10) -> Optional[int]:
 
 
 class NewsService:
-    """Caches the analyst's view and refreshes it every interval."""
+    """Caches the analyst's view and refreshes it every interval.
 
-    def __init__(self, config, analyst=None, fetch=True):
+    With news.scraper.enabled and a journal, it also runs the scraper (agent/scraper.py) on its
+    own interval, keeps per-coin views, and feeds the scraped headlines to the analyst.
+    """
+
+    def __init__(self, config, analyst=None, fetch=True, journal=None, scraper=None):
         self.cfg = config["news"]
         self.analyst = analyst or build_analyst(config)
         self.fetch = fetch
         self.view = NEUTRAL
         self.last = 0.0
+        self.journal = journal
+        self.scfg = self.cfg.get("scraper", {}) or {}
+        self.scraper = scraper
+        if self.scraper is None and journal is not None and self.scfg.get("enabled") and fetch:
+            from .scraper import Scraper
+            self.scraper = Scraper(config, journal)
+        self.last_scrape = 0.0
+        self.coins = []           # coins to search news for (set by the trading loop)
+        self.coin_views = {}
+
+    def scrape(self, now=None):
+        from .scraper import coin_views
+        now = time.time() if now is None else now
+        self.scraper.collect(self.coins)
+        items = self.journal.news(limit=2000, hours=max(24, self.scfg.get("block_hours", 24)))
+        self.coin_views = coin_views(items, hours=self.scfg.get("block_hours", 24))
+        self.journal.set("coin_news", list(self.coin_views.values())[:60])
+        self.last_scrape = now
+        return items
 
     def current(self, now=None) -> NewsView:
         now = time.time() if now is None else now
+        if self.scraper is not None and now - self.last_scrape >= self.scfg.get("interval_minutes", 30) * 60:
+            try:
+                self.scrape(now)
+            except Exception as e:
+                if self.journal is not None:
+                    self.journal.set("last_error", f"scraper: {type(e).__name__}: {e}")
         if self.fetch and now - self.last >= self.cfg["interval_minutes"] * 60:
-            heads = fetch_rss_headlines(self.cfg.get("rss_feeds", []))
+            if self.scraper is not None and self.journal is not None:
+                heads = [r["title"] for r in self.journal.news(limit=60, hours=6)]
+            else:
+                heads = fetch_rss_headlines(self.cfg.get("rss_feeds", []))
             fg = fetch_fear_greed() if self.cfg.get("use_fear_greed") else None
             self.view = self.analyst.analyze(heads, fg)
+            if self.journal is not None:
+                self.journal.set("fear_greed", fg)
             self.last = now
         return self.view

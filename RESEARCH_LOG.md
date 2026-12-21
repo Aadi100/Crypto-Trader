@@ -266,6 +266,22 @@ Further tuning on the same 5 years would start fitting the past; the next test i
 trading on live prices for a few weeks. v6.7 also caches candles in multi-coin paper mode
 (full history once, then 3 days per poll).
 
+## Round 10 (v7.0): web app, every exchange, account connections, news scraping
+Aadi asked for every exchange, account connections, web scraping for more data and a complete,
+dynamic web app.
+- Exchange catalog: all 105 ccxt exchanges with their abilities; 77 supply candles for trading,
+  93 can be connected to read balances, 15 are on-chain. Ones that need a wallet private key are
+  listed but can't be connected (the app never stores private keys or 2FA secrets).
+- Accounts: encrypted vault (Fernet; key from VAULT_PASSWORD or a local key file), read-only
+  balance checks valued in the account currency. Live orders still need the three switches.
+- News scraper: RSS sites, Reddit, Google News per watchlist coin, CoinGecko trending, any web
+  page with a CSS selector (robots.txt checked, 2 s per site). Headlines are tagged by coin; a
+  coin with a high-risk headline (hack, exploit, delisting...) in the last 24 h can't be bought.
+- Web app: 8 pages, live updates, start/stop paper trading, backtest lab, settings editor.
+  Page token on every change, host check, strict content policy, secrets never sent to the page.
+- Not measured yet: whether the per-coin news block helps returns. Needs weeks of paper trading
+  with collected headlines; headlines can't be fetched for past years.
+
 ## Next rounds (need real data)
 1. Run `python run.py backtest --days 730` on real BTC/USDT and ETH/USDT candles; walk-forward
    (tune on one year, test on the next).

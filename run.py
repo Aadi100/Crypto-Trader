@@ -5,7 +5,10 @@
   python run.py backtest --synthetic           # offline demo data
   python run.py paper                          # paper trading on live prices (default mode)
   python run.py replay --synthetic --delay 0.05  # fast replay that fills the dashboard
-  python run.py dashboard                      # open http://127.0.0.1:8765
+  python run.py app                            # the full web app at http://127.0.0.1:8765
+                                               # (start/stop trading, backtests, news, accounts, settings)
+  python run.py dashboard                      # same as app (old name)
+  python run.py scrape                         # collect news headlines once and print per-coin views
   python run.py news                           # one news reading from the analyst
 
 Many coins:
@@ -51,7 +54,7 @@ def get_data(args, cfg):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["backtest", "paper", "replay", "dashboard", "news", "exchanges",
+    ap.add_argument("command", choices=["backtest", "paper", "replay", "dashboard", "app", "news", "scrape", "exchanges",
                                         "universe", "portfolio-backtest", "portfolio-paper",
                                         "portfolio-replay", "check"])
     ap.add_argument("--config", default=None)
@@ -62,6 +65,7 @@ def main(argv=None):
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--delay", type=float, default=0.0)
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--open", action="store_true", help="app: open the browser")
     args = ap.parse_args(argv)
     load_dotenv()
     cfg = load_config(args.config)
@@ -80,16 +84,34 @@ def main(argv=None):
         from agent.paper import run_replay
         eng = run_replay(cfg, get_data(args, cfg), delay=args.delay)
         print(f"replayed; final equity {eng.equity(eng.last_close):.2f}; open the dashboard to view")
-    elif args.command == "dashboard":
-        from agent.dashboard import serve
-        serve(cfg)
+    elif args.command in ("dashboard", "app"):
+        from agent.webapp import serve
+        serve(cfg, open_browser=args.open)
+    elif args.command == "scrape":
+        from agent.journal import Journal
+        from agent.news import NewsService
+        cfg["news"].setdefault("scraper", {})["enabled"] = True
+        svc = NewsService(cfg, journal=Journal(cfg["db_path"]))
+        svc.coins = ["BTC", "ETH", "SOL", "XRP", "BNB"]
+        items = svc.scrape()
+        for name, st in svc.scraper.status.items():
+            print(f"  {name:<22} {'ok, ' + str(st['items']) + ' items' if st['ok'] else 'FAILED ' + st.get('error', '')}")
+        print(f"{len(items)} headlines in the last day; coins in the news:")
+        for v in list(svc.coin_views.values())[:15]:
+            print(f"  {v['coin']:<6} {v['mentions']:>3} mentions  {v['mood']:<8} risk {v['risk']}"
+                  + (f"  ({v['risk_headline'][:70]})" if v['risk_headline'] else ""))
     elif args.command == "news":
         from agent.news import NewsService
         print(json.dumps(NewsService(cfg).current().to_dict(), indent=2))
     elif args.command == "exchanges":
-        from agent.exchanges import supported_exchanges
-        names = supported_exchanges()
-        print(f"{len(names)} exchanges with spot prices and candles:\n" + ", ".join(names))
+        from agent.catalog import catalog_summary, exchange_catalog
+        s = catalog_summary()
+        print(f"{s['total']} exchanges: {s['candles']} supply prices for trading, "
+              f"{s['connectable']} can be connected to read balances, {s['dex']} on-chain.")
+        for e in exchange_catalog():
+            tags = [t for t, on in (("prices", e["candles"]), ("connect", e["connectable"]),
+                                     ("on-chain", e["dex"]), ("futures", e["futures"])) if on]
+            print(f"  {e['id']:<16} {e['name']:<22} {', '.join(tags)}")
     elif args.command in ("universe", "portfolio-backtest"):
         from agent.exchanges import make_exchange
         from agent.fx import Converter

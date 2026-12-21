@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="csrf" content="__CSRF__">
+<meta name="version" content="__VERSION__">
+<title>Crypto Trader</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232f5bea'/%3E%3Cpath d='M7 21l6-7 5 4 7-9' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="side" id="side">
+    <div class="logo"><span class="mark"></span><div>Crypto Trader<small id="ver">v__VERSION__</small></div></div>
+    <nav id="nav"></nav>
+    <div class="side-foot">
+      <div class="lock" id="lock"></div>
+      <button class="ghost sm" id="theme" type="button">Theme: auto</button>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+  <div class="main-col">
+    <header class="top">
+      <button class="icon-btn menu" id="menu" type="button" aria-label="Menu"></button>
+      <h1 id="title">Overview</h1>
+      <div class="top-r">
+        <span class="pill" id="conn"><i></i>Connecting</span>
+        <span class="pill" id="agentPill"><i></i>Agent</span>
+      </div>
+    </header>
+    <main id="view" tabindex="-1"></main>
+  </div>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,12 +1,39 @@
-# Crypto trading agent (paper trading by default)
+# Crypto Trader: an AI crypto trading agent with a full web app (paper trading by default)
 
-An agent that trades one crypto pair on its own: it reads candles from the exchange's public API,
-picks a strategy for the current market (trend or range), can be made more careful by an AI news
-analyst, and places orders only inside hard risk limits. Every trade is logged with its reason and
-a web dashboard has a kill switch.
+An agent that trades many coins on its own across any of 100+ exchanges: it reads candles from
+public exchange data, runs a daily scan that keeps only coins with a good trend and a good recent
+record, reads the news from many sites (and can skip a coin with a hack or delisting headline),
+and places orders only inside hard risk limits. Everything is run from a local web app.
 
 **It trades simulated money until you turn on live trading yourself.** No strategy guarantees
-profit; on test data this version still loses a little in most years (see RESEARCH_LOG.md).
+profit. On 5 years of real prices the default setup made +19.6% on 10 coins while holding them
+lost 35 to 78% (see RESEARCH_LOG.md); past results don't predict future results.
+
+## 0. The web app (start here)
+
+```
+pip install -r requirements.txt
+python run.py app --open          # opens http://127.0.0.1:8765
+```
+
+One command runs everything; press **Start paper trading** in the app. Pages:
+
+- **Overview**: account value, profit and loss, drawdown, open positions, today's watchlist,
+  market mood (Fear & Greed, news), recent trades, Start/Stop, Kill switch, Close all, Resume.
+- **Markets**: the daily scan for every coin and the latest decision per coin with its reason.
+- **Trades**: every trade and every refused order, with search.
+- **Backtest lab**: test the strategy on real past prices (or demo coins) with your own settings,
+  compared with holding the coins.
+- **News & signals**: headlines from news sites, Reddit, Google News and CoinGecko trending,
+  tagged by coin, with per-coin mood and risk; add any RSS feed, subreddit or web page.
+- **Exchanges**: all 105 exchanges in the ccxt library, what each can do, and which to use.
+- **Accounts**: connect exchange accounts with read-only API keys to see your real balances.
+  Logins are encrypted on your PC (data/accounts.vault). Wallet private keys are never accepted.
+- **Settings**: every trading, coin, scan, risk and news setting, saved to config.json.
+
+Everything updates live. Real money can't be switched on from the app; see section 7.
+For extra safety set `VAULT_PASSWORD` in `.env` before connecting accounts, and set
+`DASHBOARD_PASSWORD` if the app ever runs on a server.
 
 ## 1. Install (laptop, PC or Linux server; Python 3.10+)
 
@@ -14,7 +41,7 @@ profit; on test data this version still loses a little in most years (see RESEAR
 cd crypto-agent
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install pandas numpy ccxt      # add: pip install anthropic  (only for the Claude news analyst)
+pip install -r requirements.txt    # pandas, numpy, ccxt, cryptography (+ optional bs4, anthropic)
 ```
 
 The agent needs a computer or server to run. You can watch the dashboard from your phone's browser.
@@ -22,7 +49,7 @@ The agent needs a computer or server to run. You can watch the dashboard from yo
 ## 2. Test it
 
 ```
-python -m unittest -v tests.test_agent tests.test_portfolio   # 38 tests
+pip install pytest && python -m pytest -q             # 51 tests
 python run.py backtest --synthetic            # offline demo data
 python run.py backtest --days 730             # real BTC/USDT candles from the exchange (public data, no key)
 python research/real_data_report.py           # real-data walk-forward test; paste its output into the chat
